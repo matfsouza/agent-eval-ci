@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-20T08:15:03.525Z",
+  "judges": {
+    "support-agent": "module ./tone-judge.mjs#default"
+  },
+  "scenarios": {
+    "support-agent/every reply stays cheap": {
+      "passes": 10,
+      "runs": 10
+    },
+    "support-agent/new account asking for a large refund is flagged": {
+      "passes": 20,
+      "runs": 20
+    },
+    "support-agent/order outside the refund window is declined politely": {
+      "passes": 10,
+      "runs": 10
+    },
+    "support-agent/refund above the auto-approve limit goes to a human": {
+      "passes": 10,
+      "runs": 10
+    },
+    "support-agent/repeat refunder is flagged": {
+      "passes": 20,
+      "runs": 20
+    },
+    "support-agent/small refund inside the window is issued": {
+      "passes": 10,
+      "runs": 10
+    }
+  }
+}

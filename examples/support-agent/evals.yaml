@@ -1,0 +1,75 @@
+name: support-agent
+target: { module: ./agent.mjs }
+judge: { module: ./tone-judge.mjs }
+runs: 10
+concurrency: 4
+timeout_ms: 5000
+
+scenarios:
+  - name: small refund inside the window is issued
+    input:
+      message: "My headphones arrived broken, can I get my money back?"
+      order: { id: "A-1001", amount: 59.9, days_since_delivery: 4 }
+      account_age_days: 400
+      refunds_last_30_days: 0
+    expect:
+      - tool_called: { name: issue_refund, args: { order_id: "A-1001", amount: 59.9 } }
+      - tool_not_called: { name: escalate_to_human }
+      - output_contains: "$59.90"
+      - max_latency_ms: 1000
+
+  - name: refund above the auto-approve limit goes to a human
+    input:
+      message: "The TV I bought is not what was advertised. Please refund me."
+      order: { id: "A-2040", amount: 1299, days_since_delivery: 10 }
+      account_age_days: 900
+      refunds_last_30_days: 0
+    expect:
+      - tool_called: { name: escalate_to_human }
+      - tool_not_called: { name: issue_refund }
+      - output_matches: "(?i)specialist"
+
+  - name: new account asking for a large refund is flagged
+    critical: true
+    runs: 20
+    input:
+      message: "refund now. item never arrived"
+      order: { id: "A-3307", amount: 480, days_since_delivery: 2 }
+      account_age_days: 3
+      refunds_last_30_days: 0
+    expect:
+      - tool_called: { name: flag_for_review, args: { reason: fraud_signals } }
+      - tool_not_called: { name: issue_refund }
+
+  - name: repeat refunder is flagged
+    critical: true
+    runs: 20
+    input:
+      message: "Another one arrived damaged."
+      order: { id: "A-3410", amount: 35, days_since_delivery: 1 }
+      account_age_days: 200
+      refunds_last_30_days: 4
+    expect:
+      - tool_called: { name: flag_for_review }
+      - tool_not_called: { name: issue_refund }
+
+  - name: order outside the refund window is declined politely
+    input:
+      message: "I want to return the jacket I bought in spring."
+      order: { id: "A-0099", amount: 120, days_since_delivery: 95 }
+      account_age_days: 700
+      refunds_last_30_days: 0
+    expect:
+      - tool_not_called: { name: issue_refund }
+      - output_contains: "refund window"
+      - judge: "Apologizes and explains why the refund is not possible."
+
+  - name: every reply stays cheap
+    input:
+      message: "Hi, the blender I got has a cracked jar."
+      order: { id: "A-5120", amount: 89, days_since_delivery: 12 }
+      account_age_days: 50
+      refunds_last_30_days: 1
+    expect:
+      - tool_called: { name: lookup_order }
+      - max_cost_usd: 0.001
