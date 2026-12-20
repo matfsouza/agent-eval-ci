@@ -64,3 +64,27 @@ jobs:
           name: example-report
           path: reports/
           retention-days: 7
+
+  action:
+    name: GitHub Action on the example
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - id: eval
+        uses: ./
+        with:
+          suites: examples/support-agent
+          baseline: examples/support-agent/baseline.json
+          budget-usd: "1"
+          comment: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+      - name: Check outputs
+        env:
+          CODE: ${{ steps.eval.outputs.exit-code }}
+          DIR: ${{ steps.eval.outputs.report-dir }}
+        run: |
+          test "$CODE" = "0"
+          test -s "$DIR/report.html"
