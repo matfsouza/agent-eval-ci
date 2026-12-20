@@ -20,3 +20,7 @@ Things I'd treat as vulnerabilities:
 - The GitHub Action running untrusted input as shell code
 
 A suite file pointing at a local module runs that module on purpose. That is expected behaviour, not a vulnerability: review suite changes like any other code.
+
+## Automated checks
+
+Every pull request runs CodeQL (TypeScript and the workflows themselves), a gitleaks secret scan and `npm audit` on runtime dependencies. Secret scanning with push protection and Dependabot alerts are enabled on the repository.
