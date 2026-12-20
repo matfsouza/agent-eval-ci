@@ -1,4 +1,6 @@
-# Design — agent-eval-ci
+# Design: agent-eval-ci
+
+> Written before the first line of code. v0.1 implements single-turn scenarios, the module and HTTP adapters, Gemini/Anthropic/custom judges, the statistics and the reporters described here. Simulated users, the OpenAI-compatible adapter and judge calibration are still on the roadmap.
 
 ## 1. Goal
 
