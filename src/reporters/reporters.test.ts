@@ -93,7 +93,7 @@ describe("renderConsole", () => {
         "",
         " refunds",
         "   • brand new                                  3/3  100%  (new, no baseline yet)",
-        "   ✖ pix over limit                           19/20   95%  (critical: critical scenario failed 1/20 runs)",
+        "   ✖ pix over limit                           19/20   95%  (critical scenario failed 1/20 runs)",
         "",
         " Cost: $0.453 · Tokens: 64k · Duration: 48s",
         " ✖ 1 regression, 1 critical failure. Full report: reports/report.html",

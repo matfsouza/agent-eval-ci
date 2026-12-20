@@ -38,7 +38,7 @@ function symbol(scenario: ScenarioReport): [string, Style] {
 }
 
 function detail(scenario: ScenarioReport): string {
-  if (scenario.status === "critical-failure") return `(critical: ${scenario.reason})`;
+  if (scenario.status === "critical-failure") return `(${scenario.reason})`;
   if (scenario.status === "new") return "(new, no baseline yet)";
   const { verdict } = scenario;
   if (!verdict || (verdict.delta === 0 && !scenario.blocking)) return "";
