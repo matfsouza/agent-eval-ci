@@ -1,8 +1,17 @@
 {
   "name": "agent-eval-ci",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Regression tests for AI agents: YAML scenarios, repeated runs, statistical gating in CI.",
   "license": "MIT",
+  "author": "Matheus Ferreira de Souza",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matfsouza/agent-eval-ci.git"
+  },
+  "bugs": {
+    "url": "https://github.com/matfsouza/agent-eval-ci/issues"
+  },
+  "homepage": "https://github.com/matfsouza/agent-eval-ci#readme",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -19,7 +28,9 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/testing"
   ],
   "keywords": [
     "llm",
@@ -36,7 +47,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepare": "npm run build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
