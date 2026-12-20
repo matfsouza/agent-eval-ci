@@ -29,7 +29,7 @@ function row(scenario: ScenarioReport): string {
     `${formatPercent(interval.lower)}–${formatPercent(interval.upper)}`,
     verdict ? formatPercent(verdict.baselineRate) : "new",
     verdict ? formatDelta(verdict.delta) : "",
-    verdict ? formatPValue(verdict.pValue).replace("p", "") : "",
+    verdict ? formatPValue(verdict.pValue).replace(/^p=?/, "") : "",
   ];
   return `| ${cells.join(" | ")} |`;
 }

@@ -163,6 +163,8 @@ describe("renderMarkdown", () => {
       "| ✖ | fraud / invoice above PO is sent for approval | 6/10 (60%) |",
     );
     expect(markdown).toContain("| • | refunds / brand new | 3/3 (100%) |");
+    expect(markdown).toContain("| 100% | -40 | 0.01 |");
+    expect(markdown).toContain("| 100% | 0 | 1.00 |");
     expect(markdown).toContain("pix over limit (critical)");
     expect(markdown).toContain("<details><summary>Why it failed</summary>");
     expect(markdown).toContain(
