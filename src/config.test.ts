@@ -58,6 +58,7 @@ scenarios:
     ["missing scenarios", "target: http://x.dev", /invalid suite/],
     ["unknown expectation", minimal.replace("output_contains", "outputContains"), /invalid suite/],
     ["unknown top-level key", `${minimal}\nrnus: 5\n`, /invalid suite/],
+    ["a slash in the suite name", `name: a/b\n${minimal}`, /cannot contain/],
     ["bad target", minimal.replace("http://localhost:3000/agent", "not a url"), /invalid suite/],
   ])("rejects %s", (_label, source, message) => {
     expect(() => parseSuite(source, "bad.yaml")).toThrow(ConfigError);
