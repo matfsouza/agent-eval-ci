@@ -28,3 +28,39 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npx vitest run --coverage
+
+  example:
+    name: Example suite (dogfooding)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Example agent passes against its baseline
+        run: >
+          node dist/cli.js run examples/support-agent
+          --baseline examples/support-agent/baseline.json
+          --report-dir reports
+      - name: Degraded agent is blocked
+        env:
+          SUPPORT_AGENT_VARIANT: degraded
+        run: |
+          set +e
+          node dist/cli.js run examples/support-agent \
+            --baseline examples/support-agent/baseline.json --no-report
+          code=$?
+          if [ "$code" -ne 1 ]; then
+            echo "expected exit code 1 for the degraded agent, got $code"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: example-report
+          path: reports/
+          retention-days: 7
