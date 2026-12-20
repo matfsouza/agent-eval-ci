@@ -52,7 +52,12 @@ const scenario = z.strictObject({
 });
 
 export const suiteSchema = z.strictObject({
-  name: z.string().min(1).optional(),
+  // Baseline keys are "<suite>/<scenario>", so the suite part must not contain a slash.
+  name: z
+    .string()
+    .min(1)
+    .regex(/^[^/]+$/, "suite names cannot contain '/'")
+    .optional(),
   target,
   runs: z.number().int().positive().max(1000).default(10),
   concurrency: z.number().int().positive().max(64).default(4),

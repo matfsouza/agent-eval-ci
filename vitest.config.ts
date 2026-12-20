@@ -6,7 +6,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
-      exclude: ["src/**/*.test.ts", "src/types.ts"],
+      exclude: ["src/**/*.test.ts", "src/testing/**", "src/types.ts"],
       reporter: ["text", "lcov"],
       thresholds: { statements: 95, branches: 90, functions: 95, lines: 95 },
     },
