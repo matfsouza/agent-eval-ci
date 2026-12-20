@@ -166,8 +166,8 @@ jobs:
       contents: write # only needed to commit the baseline on main
       pull-requests: write # for the PR comment
     steps:
-      - uses: actions/checkout@v4
-      - uses: matfsouza/agent-eval-ci@main
+      - uses: actions/checkout@v7
+      - uses: matfsouza/agent-eval-ci@v0
         with:
           suites: evals/
           baseline: .agent-eval/baseline.json
@@ -196,7 +196,7 @@ jobs:
 
 Outputs: `exit-code` and `report-dir` (with `report.html`, `report.json`, `report.md`). Upload the directory with `actions/upload-artifact` if you want the HTML report attached to the run.
 
-Pin the action to a commit SHA in production workflows. All inputs reach the scripts through environment variables, never through `${{ }}` interpolation inside `run:`.
+`@v0` follows the latest 0.x release. Pin the action to a commit SHA in production workflows. All inputs reach the scripts through environment variables, never through `${{ }}` interpolation inside `run:`.
 
 ## CLI
 
