@@ -1,6 +1,8 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ConfigError, parseSuite } from "./config.js";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { ConfigError, loadSuite, parseSuite } from "./config.js";
 
 const minimal = `
 target: http://localhost:3000/agent
@@ -70,5 +72,22 @@ scenarios:
       - output_contains: x
 `;
     expect(() => parseSuite(source, "dup.yaml")).toThrow(/duplicate scenario name/);
+  });
+});
+
+describe("loadSuite", () => {
+  it("reads a suite file and resolves its directory", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "agent-eval-"));
+    const file = path.join(dir, "smoke.yml");
+    await writeFile(file, minimal);
+    const suite = await loadSuite(file);
+    expect(suite.name).toBe("smoke");
+    expect(suite.baseDir).toBe(dir);
+  });
+
+  it("reports files it cannot read", async () => {
+    await expect(loadSuite("does/not/exist.yaml")).rejects.toThrow(
+      'cannot read suite file "does/not/exist.yaml"',
+    );
   });
 });
