@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Restyled the HTML report as a quiet document page: page properties instead of stat cards, a verdict callout, status tags, a dot-and-interval pass-rate plot, "baseline → now" deltas, toggle-style failing runs, inline line icons and a readable UTC timestamp. Light and dark themes follow the system setting.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added
