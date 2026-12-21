@@ -6,7 +6,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
-- Restyled the HTML report as a quiet document page: page properties instead of stat cards, a verdict callout, status tags, a dot-and-interval pass-rate plot, "baseline → now" deltas, toggle-style failing runs, inline line icons and a readable UTC timestamp. Light and dark themes follow the system setting.
+- Redrew the HTML report in an ink-on-paper style: a hand-drawn flask mark, a pen underline under the title, a sketched verdict box with a small doodle (thumbs-up when nothing blocks, a stop sign when something does), original hand-drawn line icons, a serif for the title and headline numbers, and soft pastel tags. The run summary sits back at the top as plain totals, followed by the scenarios table and the failing runs. Light and dark themes follow the system setting; the underline and status glyphs draw on once, and all motion is off under reduced motion.
+
+### Fixed
+
+- Screen-reader-only labels in the scenarios table no longer widen the page on narrow screens.
 
 ## [0.1.0] - 2026-12-20
 
