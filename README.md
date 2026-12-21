@@ -235,7 +235,7 @@ With `--update-baseline`, statistical drops are accepted (that's the point of up
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/report-dark.png">
-  <img alt="HTML report of the degraded example agent: a red callout with three blocking scenarios, a table of scenarios with status tags, pass-rate dot plots and baseline deltas, and an expanded failing run with its checks and trace" src="docs/report-light.png" width="720">
+  <img alt="HTML report of the degraded example agent: an illustration of a person raising a hand beside a stop sign next to the three blocking scenarios, run totals, a table of scenarios with status tags, pass-rate dot plots and baseline deltas, and an expanded failing run with its checks and trace" src="docs/report-light.png" width="720">
 </picture>
 
 The HTML report follows the reader's light or dark preference ([light](docs/report-light.png), [dark](docs/report-dark.png)).

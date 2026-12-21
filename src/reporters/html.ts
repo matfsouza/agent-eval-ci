@@ -9,7 +9,15 @@ import {
 import type { Report, ScenarioReport } from "../report.js";
 import type { RunResult } from "../types.js";
 import { escapeHtml as e } from "./escape.js";
-import { ICON_SPRITE, icon, type IconName } from "./html-icons.js";
+import {
+  drawnIcon,
+  ICON_SPRITE,
+  icon,
+  illustration,
+  mark,
+  SQUIGGLE,
+  type IconName,
+} from "./html-icons.js";
 import { HTML_STYLE } from "./html-style.js";
 
 const MAX_RUNS_SHOWN = 10;
@@ -29,6 +37,8 @@ const TAGS: Record<Tone, string> = {
   new: "New",
 };
 
+const GLYPHS: Record<Tone, IconName> = { ok: "check", bad: "x", warn: "warning", new: "spark" };
+
 const pct = (rate: number) => `${(rate * 100).toFixed(1)}%`;
 const minus = (text: string) => text.replace(/-/g, "\u2212");
 
@@ -47,7 +57,7 @@ function friendlyTime(iso: string): string {
 function tag(scenario: ScenarioReport): string {
   const kind = tone(scenario);
   const label = scenario.status === "critical-failure" ? "Critical failure" : TAGS[kind];
-  return `<span class="tag ${kind}">${label}</span>`;
+  return `<span class="tag ${kind}">${drawnIcon(GLYPHS[kind])}${label}</span>`;
 }
 
 /** Dot for the observed rate, whisker for the 95% Wilson interval, tick for the baseline. */
@@ -99,22 +109,19 @@ function failures(scenario: ScenarioReport, open: boolean): string {
   return `<details${open ? " open" : ""}><summary>${icon("chevron", "icon chevron")}<b>${e(scenario.result.key)}</b> <span class="muted">${failed.length} of ${scenario.result.runs.length} runs failed</span></summary><div class="body">${shown}${more}</div></details>`;
 }
 
-function property(name: IconName, label: string, value: string): string {
+function stat(name: IconName, label: string, value: string): string {
   return `<div><dt>${icon(name)}${label}</dt><dd>${value}</dd></div>`;
 }
 
-function callout(kind: "ok" | "bad" | "warn", text: string): string {
-  return `<div class="callout ${kind}">${icon(kind, "icon lead")}<div>${text}</div></div>`;
+function note(text: string): string {
+  return `<p class="note">${icon("warning")}<span>${text}</span></p>`;
 }
 
-function verdictCallout(report: Report): string {
+function verdict(report: Report): string {
   const blocking = report.scenarios.filter((scenario) => scenario.blocking);
   if (blocking.length === 0) {
     const count = report.scenarios.length;
-    return callout(
-      "ok",
-      `<b>No regressions.</b> ${count} scenario${count === 1 ? "" : "s"} held up against the baseline.`,
-    );
+    return `<section class="verdict ok">${illustration("pass")}<p><b>No regressions.</b> ${count} scenario${count === 1 ? "" : "s"} held up against the baseline.</p></section>`;
   }
   const critical = blocking.filter((scenario) => scenario.status === "critical-failure").length;
   const regressed = blocking.length - critical;
@@ -122,10 +129,7 @@ function verdictCallout(report: Report): string {
     regressed > 0 ? `${regressed} regression${regressed === 1 ? "" : "s"}` : "",
     critical > 0 ? `${critical} critical failure${critical === 1 ? "" : "s"}` : "",
   ].filter(Boolean);
-  return callout(
-    "bad",
-    `<b>${blocking.length} blocking scenario${blocking.length === 1 ? "" : "s"}.</b> ${parts.join(" and ")}; this change should not merge as is.`,
-  );
+  return `<section class="verdict bad">${illustration("blocked")}<p><b>${blocking.length} blocking scenario${blocking.length === 1 ? "" : "s"}.</b> ${parts.join(" and ")}; this change should not merge as is.</p></section>`;
 }
 
 /** One self-contained file: no scripts, no external requests, every value escaped. */
@@ -133,6 +137,7 @@ export function renderHtml(report: Report): string {
   const withFailures = report.scenarios.filter(
     (scenario) => scenario.result.passes < scenario.result.runs.length,
   );
+  const blocked = report.scenarios.some((scenario) => scenario.blocking);
   const { totals } = report;
   const notices = [...report.warnings];
   if (report.budget?.exceeded) {
@@ -152,21 +157,23 @@ export function renderHtml(report: Report): string {
 </head>
 <body>
 ${ICON_SPRITE}
-<main>
+<main class="${blocked ? "bad" : "ok"}">
 <header>
-${icon("flask", "icon page-icon")}
-<h1>agent-eval-ci report</h1>
-<dl class="props">
-${property("calendar", "Generated", `<time datetime="${e(report.generatedAt)}" title="${e(report.generatedAt)}">${e(friendlyTime(report.generatedAt))}</time>`)}
-${property("list", "Scenarios", String(report.scenarios.length))}
-${property("runs", "Runs passed", `${totals.passes} of ${totals.runs}`)}
-${property("cost", "Agent cost", formatUsd(totals.costUsd))}
-${property("tokens", "Tokens", formatTokens(totals.inputTokens + totals.outputTokens))}
-${property("timer", "Duration", formatDuration(report.durationMs))}
-</dl>
+${mark()}
+<div>
+<h1>agent-eval-ci${SQUIGGLE}</h1>
+<p class="meta">Report generated <time datetime="${e(report.generatedAt)}" title="${e(report.generatedAt)}">${e(friendlyTime(report.generatedAt))}</time></p>
+</div>
 </header>
-${verdictCallout(report)}
-${notices.map((notice) => callout("warn", e(notice))).join("\n")}
+${verdict(report)}
+<dl class="stats">
+${stat("receipt", "Scenarios", String(report.scenarios.length))}
+${stat("circleCheck", "Runs passed", `${totals.passes}<small>/${totals.runs}</small>`)}
+${stat("coins", "Agent cost", formatUsd(totals.costUsd))}
+${stat("tokens", "Tokens", formatTokens(totals.inputTokens + totals.outputTokens))}
+${stat("clock", "Duration", formatDuration(report.durationMs))}
+</dl>
+${notices.map((notice) => note(e(notice))).join("\n")}
 <h2>Scenarios</h2>
 <div class="table"><table>
 <thead><tr><th>Scenario</th><th>Verdict</th><th>Pass rate</th><th class="num">Runs</th><th class="num">Baseline → now</th></tr></thead>
@@ -178,7 +185,7 @@ ${
     ? `<div class="toggles">${withFailures.map((scenario) => failures(scenario, scenario.blocking)).join("")}</div>`
     : '<p class="muted">Every run passed.</p>'
 }
-<footer><p>The dot is the observed pass rate, the line around it the 95% Wilson interval, and the tick the baseline. Critical scenarios must pass every run.</p></footer>
+<footer>${mark()}<p>The dot is the observed pass rate, the line around it the 95% Wilson interval, and the tick the baseline. Critical scenarios must pass every run.</p></footer>
 </main>
 </body>
 </html>

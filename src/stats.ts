@@ -6,6 +6,8 @@
  * trials and reason about the *pass rate*, not about single runs.
  */
 
+import { formatPValue } from "./format.js";
+
 /** 95% confidence → z ≈ 1.96 (two-sided). */
 export const Z_95 = 1.959963984540054;
 
@@ -132,12 +134,12 @@ export function judgeRegression(
     return {
       ...comparison,
       regressed: false,
-      reason: `not significant (p=${comparison.pValue.toFixed(3)})`,
+      reason: `not significant (${formatPValue(comparison.pValue)})`,
     };
   }
   return {
     ...comparison,
     regressed: true,
-    reason: `pass rate fell ${(comparison.delta * -100).toFixed(0)} points (p=${comparison.pValue.toFixed(3)})`,
+    reason: `pass rate fell ${(comparison.delta * -100).toFixed(0)} points (${formatPValue(comparison.pValue)})`,
   };
 }

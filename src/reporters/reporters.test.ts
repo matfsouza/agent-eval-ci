@@ -256,6 +256,30 @@ describe("renderHtml", () => {
     expect(renderHtml(hostileReport)).toContain("<b>1 blocking scenario.</b> 1 critical failure;");
     expect(renderHtml({ ...passing, generatedAt: "not a date" })).toContain(">not a date</time>");
   });
+
+  it("shows an illustration that matches the verdict", () => {
+    expect(renderHtml(sampleReport())).toContain('class="illo blocked"');
+    expect(renderHtml(passing)).toContain('class="illo pass"');
+    expect(renderHtml(passing)).not.toContain("illo blocked");
+  });
+
+  it("prints tiny p-values as p<0.001 in the verdict column", () => {
+    const collapsed = buildReport(
+      [
+        scenarioResult({
+          suite: "fraud",
+          name: "invoice above PO is sent for approval",
+          passes: 0,
+          runs: 10,
+        }),
+      ],
+      baseline,
+      { durationMs: 1_000, now: new Date("2026-12-20T10:00:00Z") },
+    );
+    const html = renderHtml(collapsed);
+    expect(html).toContain("pass rate fell 100 points (p&lt;0.001)");
+    expect(html).not.toContain("p=0.000");
+  });
 });
 
 describe("writeReports", () => {

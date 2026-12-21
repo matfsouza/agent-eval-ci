@@ -69,6 +69,14 @@ describe("judgeRegression", () => {
     expect(verdict.reason).toMatch(/fell 40 points/);
   });
 
+  it("formats p-values in reasons the same way as everywhere else", () => {
+    const strong = judgeRegression({ passes: 50, runs: 50 }, { passes: 20, runs: 50 });
+    expect(strong.pValue).toBeLessThan(0.001);
+    expect(strong.reason).toBe("pass rate fell 60 points (p<0.001)");
+    const weak = judgeRegression(baseline, { passes: 8, runs: 10 });
+    expect(weak.reason).toMatch(/^not significant \(p=0\.\d\d\)$/);
+  });
+
   it("blocks any failure in a critical scenario", () => {
     const verdict = judgeRegression(baseline, { passes: 9, runs: 10 }, { requireAllPass: true });
     expect(verdict.regressed).toBe(true);
