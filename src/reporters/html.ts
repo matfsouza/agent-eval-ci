@@ -9,6 +9,7 @@ import {
 import type { Report, ScenarioReport } from "../report.js";
 import type { RunResult } from "../types.js";
 import { escapeHtml as e } from "./escape.js";
+import { ICON_SPRITE, icon, type IconName } from "./html-icons.js";
 import { HTML_STYLE } from "./html-style.js";
 
 const MAX_RUNS_SHOWN = 10;
@@ -21,30 +22,56 @@ function tone(scenario: ScenarioReport): Tone {
   return scenario.result.passes < scenario.result.runs.length ? "warn" : "ok";
 }
 
-const MARKS: Record<Tone, string> = { ok: "✔", bad: "✖", warn: "!", new: "•" };
+const TAGS: Record<Tone, string> = {
+  ok: "Passed",
+  bad: "Regressed",
+  warn: "Within noise",
+  new: "New",
+};
 
 const pct = (rate: number) => `${(rate * 100).toFixed(1)}%`;
+const minus = (text: string) => text.replace(/-/g, "\u2212");
 
-function bar(scenario: ScenarioReport, kind: Tone): string {
+/** "Dec 20, 2026, 10:00 UTC", readable without JavaScript and identical on every machine. */
+function friendlyTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return `${new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    hourCycle: "h23",
+    timeZone: "UTC",
+  }).format(date)} UTC`;
+}
+
+function tag(scenario: ScenarioReport): string {
+  const kind = tone(scenario);
+  const label = scenario.status === "critical-failure" ? "Critical failure" : TAGS[kind];
+  return `<span class="tag ${kind}">${label}</span>`;
+}
+
+/** Dot for the observed rate, whisker for the 95% Wilson interval, tick for the baseline. */
+function rate(scenario: ScenarioReport): string {
   const { interval, verdict } = scenario;
-  const band = `<s style="left:${pct(interval.lower)};width:${pct(interval.upper - interval.lower)}"></s>`;
+  const ci = `${formatPercent(interval.lower)}–${formatPercent(interval.upper)}`;
   const tick = verdict ? `<u style="left:${pct(verdict.baselineRate)}"></u>` : "";
-  return `<div class="rate ${kind}" title="95% CI ${formatPercent(interval.lower)}–${formatPercent(interval.upper)}">${band}<i style="width:${pct(interval.rate)}"></i>${tick}</div>`;
+  return `<div class="rate"><span class="num">${formatPercent(interval.rate)}</span><span class="plot ${tone(scenario)}" title="95% interval ${ci}"><s style="left:${pct(interval.lower)};width:${pct(interval.upper - interval.lower)}"></s>${tick}<i style="left:${pct(interval.rate)}"></i></span><span class="sr">95% interval ${ci}</span></div>`;
+}
+
+function comparison(scenario: ScenarioReport): string {
+  const { verdict, interval } = scenario;
+  if (!verdict) return '<span class="muted">No baseline yet</span>';
+  return `${formatPercent(verdict.baselineRate)} → ${formatPercent(interval.rate)}<div class="muted">${minus(formatDelta(verdict.delta))} pts · ${formatPValue(verdict.pValue)}</div>`;
 }
 
 function row(scenario: ScenarioReport): string {
-  const { result, verdict } = scenario;
-  const kind = tone(scenario);
-  const comparison = verdict
-    ? `${formatPercent(verdict.baselineRate)} · ${formatDelta(verdict.delta)} pts · ${formatPValue(verdict.pValue)}`
-    : "no baseline";
+  const { result } = scenario;
   return `<tr>
-<td class="mark ${kind}">${MARKS[kind]}</td>
-<td><div class="name">${e(result.name)}${result.critical ? '<span class="tag">critical</span>' : ""}</div><div class="suite">${e(result.suite)}</div></td>
-<td>${bar(scenario, kind)}</td>
+<td><div class="name">${e(result.name)}${result.critical ? '<span class="tag critical">critical</span>' : ""}</div><div class="muted">${e(result.suite)}</div></td>
+<td>${tag(scenario)}${tone(scenario) === "ok" ? "" : `<div class="muted reason">${e(scenario.reason)}</div>`}</td>
+<td>${rate(scenario)}</td>
 <td class="num">${result.passes}/${result.runs.length}</td>
-<td class="num hide">${e(comparison)}</td>
-<td class="why${scenario.blocking ? " bad" : ""}">${e(scenario.reason)}</td>
+<td class="num">${comparison(scenario)}</td>
 </tr>`;
 }
 
@@ -56,10 +83,10 @@ function failedRun(run: RunResult): string {
   const checks = run.checks
     .map(
       (check) =>
-        `<div class="check ${check.passed ? "ok" : "bad"}">${check.passed ? "✔" : "✖"} ${e(check.label)}${check.detail ? `: ${e(check.detail)}` : ""}</div>`,
+        `<li class="${check.passed ? "ok" : "bad"}">${icon(check.passed ? "check" : "x")}<span>${e(check.label)}${check.detail ? `: ${e(check.detail)}` : ""}</span></li>`,
     )
     .join("");
-  return `<details><summary>Run #${run.index + 1} <span class="why">${formatDuration(run.trace.latencyMs)}</span></summary><div class="runs">${checks}<pre>${e(traceJson(run))}</pre></div></details>`;
+  return `<details><summary>${icon("chevron", "icon chevron")}Run #${run.index + 1} <span class="muted">${formatDuration(run.trace.latencyMs)}</span></summary><div class="body"><ul class="checks">${checks}</ul><pre>${e(traceJson(run))}</pre></div></details>`;
 }
 
 function failures(scenario: ScenarioReport, open: boolean): string {
@@ -67,18 +94,42 @@ function failures(scenario: ScenarioReport, open: boolean): string {
   const shown = failed.slice(0, MAX_RUNS_SHOWN).map(failedRun).join("");
   const more =
     failed.length > MAX_RUNS_SHOWN
-      ? `<div class="empty">${failed.length - MAX_RUNS_SHOWN} more failing runs in the JSON report.</div>`
+      ? `<p class="muted">${failed.length - MAX_RUNS_SHOWN} more failing runs in the JSON report.</p>`
       : "";
-  return `<details${open ? " open" : ""}><summary><b>${e(scenario.result.key)}</b> <span class="why">${failed.length} of ${scenario.result.runs.length} runs failed</span></summary><div class="runs">${shown}${more}</div></details>`;
+  return `<details${open ? " open" : ""}><summary>${icon("chevron", "icon chevron")}<b>${e(scenario.result.key)}</b> <span class="muted">${failed.length} of ${scenario.result.runs.length} runs failed</span></summary><div class="body">${shown}${more}</div></details>`;
 }
 
-function stat(value: string, label: string): string {
-  return `<div class="stat"><b>${e(value)}</b><span>${e(label)}</span></div>`;
+function property(name: IconName, label: string, value: string): string {
+  return `<div><dt>${icon(name)}${label}</dt><dd>${value}</dd></div>`;
+}
+
+function callout(kind: "ok" | "bad" | "warn", text: string): string {
+  return `<div class="callout ${kind}">${icon(kind, "icon lead")}<div>${text}</div></div>`;
+}
+
+function verdictCallout(report: Report): string {
+  const blocking = report.scenarios.filter((scenario) => scenario.blocking);
+  if (blocking.length === 0) {
+    const count = report.scenarios.length;
+    return callout(
+      "ok",
+      `<b>No regressions.</b> ${count} scenario${count === 1 ? "" : "s"} held up against the baseline.`,
+    );
+  }
+  const critical = blocking.filter((scenario) => scenario.status === "critical-failure").length;
+  const regressed = blocking.length - critical;
+  const parts = [
+    regressed > 0 ? `${regressed} regression${regressed === 1 ? "" : "s"}` : "",
+    critical > 0 ? `${critical} critical failure${critical === 1 ? "" : "s"}` : "",
+  ].filter(Boolean);
+  return callout(
+    "bad",
+    `<b>${blocking.length} blocking scenario${blocking.length === 1 ? "" : "s"}.</b> ${parts.join(" and ")}; this change should not merge as is.`,
+  );
 }
 
 /** One self-contained file: no scripts, no external requests, every value escaped. */
 export function renderHtml(report: Report): string {
-  const blocking = report.scenarios.filter((scenario) => scenario.blocking).length;
   const withFailures = report.scenarios.filter(
     (scenario) => scenario.result.passes < scenario.result.runs.length,
   );
@@ -100,37 +151,34 @@ export function renderHtml(report: Report): string {
 <style>${HTML_STYLE}</style>
 </head>
 <body>
+${ICON_SPRITE}
 <main>
 <header>
-<div><h1>agent-eval-ci</h1><div class="meta">${e(report.generatedAt)}</div></div>
-<span class="pill ${blocking > 0 ? "bad" : "ok"}">${blocking > 0 ? `${blocking} blocking` : "No regressions"}</span>
+${icon("flask", "icon page-icon")}
+<h1>agent-eval-ci report</h1>
+<dl class="props">
+${property("calendar", "Generated", `<time datetime="${e(report.generatedAt)}" title="${e(report.generatedAt)}">${e(friendlyTime(report.generatedAt))}</time>`)}
+${property("list", "Scenarios", String(report.scenarios.length))}
+${property("runs", "Runs passed", `${totals.passes} of ${totals.runs}`)}
+${property("cost", "Agent cost", formatUsd(totals.costUsd))}
+${property("tokens", "Tokens", formatTokens(totals.inputTokens + totals.outputTokens))}
+${property("timer", "Duration", formatDuration(report.durationMs))}
+</dl>
 </header>
-<section>
-<div class="stats">
-${stat(String(report.scenarios.length), "scenarios")}
-${stat(`${totals.passes}/${totals.runs}`, "runs passed")}
-${stat(formatUsd(totals.costUsd), "agent cost")}
-${stat(formatTokens(totals.inputTokens + totals.outputTokens), "tokens")}
-${stat(formatDuration(report.durationMs), "duration")}
-</div>
-${notices.map((notice) => `<div class="notice">${e(notice)}</div>`).join("\n")}
-</section>
-<section>
+${verdictCallout(report)}
+${notices.map((notice) => callout("warn", e(notice))).join("\n")}
 <h2>Scenarios</h2>
-<div class="card"><table>
-<thead><tr><th></th><th>Scenario</th><th>Pass rate</th><th class="num">Runs</th><th class="num hide">Baseline</th><th>Verdict</th></tr></thead>
+<div class="table"><table>
+<thead><tr><th>Scenario</th><th>Verdict</th><th>Pass rate</th><th class="num">Runs</th><th class="num">Baseline → now</th></tr></thead>
 <tbody>${report.scenarios.map(row).join("")}</tbody>
 </table></div>
-</section>
-<section>
 <h2>Failing runs</h2>
-<div class="card">${
-    withFailures.length > 0
-      ? withFailures.map((scenario) => failures(scenario, scenario.blocking)).join("")
-      : '<div class="empty">Every run passed.</div>'
-  }</div>
-</section>
-<footer>Bars show the observed pass rate; the shaded band is the 95% Wilson interval and the tick marks the baseline.</footer>
+${
+  withFailures.length > 0
+    ? `<div class="toggles">${withFailures.map((scenario) => failures(scenario, scenario.blocking)).join("")}</div>`
+    : '<p class="muted">Every run passed.</p>'
+}
+<footer><p>The dot is the observed pass rate, the line around it the 95% Wilson interval, and the tick the baseline. Critical scenarios must pass every run.</p></footer>
 </main>
 </body>
 </html>

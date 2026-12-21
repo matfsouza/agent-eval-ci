@@ -222,8 +222,8 @@ describe("renderHtml", () => {
 
   it("opens failing runs of blocking scenarios and shows their traces", () => {
     const html = renderHtml(sampleReport());
-    expect(html).toContain(
-      "<details open><summary><b>fraud/invoice above PO is sent for approval</b>",
+    expect(html).toMatch(
+      /<details open><summary>.*?<b>fraud\/invoice above PO is sent for approval<\/b>/,
     );
     expect(html).toContain("4 of 10 runs failed");
     expect(html).toContain("&quot;output&quot;: &quot;I cannot help with that.&quot;");
@@ -246,6 +246,15 @@ describe("renderHtml", () => {
     expect(html).toContain("Every run passed.");
     expect(html).toContain("No regressions");
     expect(html).toContain("Budget of $1.00 reached");
+  });
+  it("summarizes the verdict and renders a readable timestamp", () => {
+    const html = renderHtml(sampleReport());
+    expect(html).toContain("<b>2 blocking scenarios.</b> 1 regression and 1 critical failure");
+    expect(html).toContain('<time datetime="2026-12-20T10:00:00.000Z"');
+    expect(html).toContain("Dec 20, 2026, 10:00 UTC");
+    expect(html).toContain("100% → 60%");
+    expect(renderHtml(hostileReport)).toContain("<b>1 blocking scenario.</b> 1 critical failure;");
+    expect(renderHtml({ ...passing, generatedAt: "not a date" })).toContain(">not a date</time>");
   });
 });
 
