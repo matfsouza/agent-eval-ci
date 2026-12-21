@@ -17,13 +17,13 @@ describe("updateBaseline", () => {
     const baseline = updateBaseline(
       undefined,
       [scenarioResult({ passes: 9, runs: 10 }), scenarioResult({ name: "b", passes: 2, runs: 2 })],
-      { refunds: "gemini gemini-2.5-flash (prompt v1)" },
+      { refunds: "gemini gemini-3.5-flash-lite (prompt v1)" },
       now,
     );
     expect(baseline).toEqual({
       version: 1,
       createdAt: "2026-12-20T12:00:00.000Z",
-      judges: { refunds: "gemini gemini-2.5-flash (prompt v1)" },
+      judges: { refunds: "gemini gemini-3.5-flash-lite (prompt v1)" },
       scenarios: {
         "refunds/b": { passes: 2, runs: 2 },
         "refunds/small refund is approved": { passes: 9, runs: 10 },

@@ -74,7 +74,7 @@ describe("buildReport", () => {
       scenarioResult({ passes: 10, runs: 10 }),
       scenarioResult({ name: "escalation", passes: 10, runs: 10 }),
     ],
-    { refunds: "gemini gemini-2.5-flash (prompt v1)" },
+    { refunds: "gemini gemini-3.5-flash-lite (prompt v1)" },
   );
 
   it("sums totals and flags the run as blocking", () => {
@@ -103,7 +103,7 @@ describe("buildReport", () => {
     });
     expect(report.warnings).toEqual([
       expect.stringContaining(
-        'judge for "refunds" changed from "gemini gemini-2.5-flash (prompt v1)"',
+        'judge for "refunds" changed from "gemini gemini-3.5-flash-lite (prompt v1)"',
       ),
     ]);
     expect(buildReport(results, undefined, { judges: { refunds: "x" } }).warnings).toEqual([]);
