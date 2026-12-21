@@ -27,32 +27,23 @@ main{max-width:1000px;margin:0 auto;padding:64px 40px 88px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 header{display:flex;align-items:center;gap:18px}
-.mark{width:60px;height:60px;flex:none}
-.mark .ink{fill:none;stroke:var(--ink);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-.mark .liquid{fill:var(--mint)}
-.bad .mark .liquid{fill:var(--peach)}
+.mark{width:60px;height:60px;flex:none;color:var(--ink);--mark-blob:var(--mint)}
+.bad .mark{--mark-blob:var(--peach)}
 h1{position:relative;display:inline-block;margin:0;font:600 42px/1.1 var(--serif);letter-spacing:-.012em}
 .squiggle{position:absolute;left:-2px;bottom:-11px;width:calc(100% + 8px);height:12px;overflow:visible;fill:none;stroke:var(--ok-ink);stroke-width:2.4;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .squiggle path{vector-effect:non-scaling-stroke}
 .bad .squiggle{stroke:var(--bad-ink)}
 .meta{margin:18px 0 0;color:var(--ink-2);font-size:14px}
 
-.verdict{position:relative;isolation:isolate;display:flex;align-items:center;gap:22px;margin:40px 0 0;padding:14px 32px 14px 14px;min-height:140px}
-.frame{position:absolute;inset:0;z-index:-1;width:100%;height:100%;overflow:visible}
-.frame path{fill:var(--mint);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.verdict.bad .frame path{fill:var(--peach)}
+.verdict{display:flex;align-items:center;gap:36px;margin:36px 0 0}
 .verdict p{margin:0;max-width:62ch;font-size:16px;text-wrap:pretty}
 .verdict b{display:block;margin-bottom:4px;font:600 30px/1.15 var(--serif);letter-spacing:-.01em;text-wrap:balance}
-.doodle{width:124px;height:124px;flex:none;overflow:visible}
-.doodle .ink,.doodle .hair,.doodle .face,.doodle .sign,.doodle .bar,.doodle .drop,.doodle .fist{stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.doodle .ink{fill:none}.doodle .ink .dot{stroke-width:3.4}
-.doodle .face,.doodle .fist{fill:var(--paper)}.doodle .hair{fill:var(--ink)}
-.doodle .blob{fill:var(--yellow)}.doodle.worried .blob{fill:var(--pink)}
-.doodle .sign{fill:var(--bad-ink)}.doodle .bar{fill:none;stroke:var(--paper);stroke-width:2.6}.doodle .drop{fill:var(--sky);stroke-width:1.6}
+.illo{width:200px;height:auto;flex:none;color:var(--ink);--blob-yellow:var(--yellow);--blob-peach:var(--peach)}
 
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:20px 28px;margin:40px 0 0;padding:0 0 26px;border-bottom:1px dashed var(--rule-2)}
 .stats div{min-width:0}
 .stats dt{display:flex;align-items:center;gap:7px;color:var(--ink-2);font-size:13.5px}
+.stats dt .icon{width:18px;height:18px}
 .stats dd{margin:6px 0 0;font:500 30px/1.1 var(--serif);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
 .stats small{font-size:.6em;color:var(--ink-2)}
 
@@ -117,6 +108,6 @@ details[open]>.body{animation:appear .15s ease-out}}
 @keyframes appear{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:640px){main{padding:40px 20px 64px}header{gap:14px}.mark{width:48px;height:48px}h1{font-size:32px}
-.verdict{flex-direction:column;align-items:flex-start;gap:8px;padding:18px 22px 22px}.doodle{width:88px;height:88px}.verdict b{font-size:25px}
+.verdict{flex-direction:column;align-items:flex-start;gap:16px}.illo{width:150px}.verdict b{font-size:25px}
 .stats dd{font-size:26px}.name{min-width:160px}}
 `;
