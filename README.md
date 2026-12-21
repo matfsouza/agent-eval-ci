@@ -229,9 +229,16 @@ With `--update-baseline`, statistical drops are accepted (that's the point of up
 ### Reports
 
 - **console**: the summary above. Colors turn off when stdout isn't a terminal or `NO_COLOR` is set.
-- **report.html**: one file, no scripts, no external requests, light and dark themes. Failing runs of blocking scenarios open by default with every check and the full trace.
+- **report.html**: one file, no scripts, no external requests, light and dark themes. Each scenario shows a status tag, the pass rate with its 95% interval, and the change from baseline ("100% → 50%, −50 pts, p<0.01"). Failing runs of blocking scenarios open by default with every check and the full trace.
 - **report.md**: the table used for the PR comment and job summary.
 - **report.json**: everything, including traces, for other tools.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/report-dark.png">
+  <img alt="HTML report of the degraded example agent: a red callout with three blocking scenarios, a table of scenarios with status tags, pass-rate dot plots and baseline deltas, and an expanded failing run with its checks and trace" src="docs/report-light.png" width="720">
+</picture>
+
+The HTML report follows the reader's light or dark preference ([light](docs/report-light.png), [dark](docs/report-dark.png)).
 
 ## Programmatic API
 
