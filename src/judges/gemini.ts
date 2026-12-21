@@ -4,7 +4,7 @@ import { buildJudgePrompt, JUDGE_PROMPT_VERSION, JUDGE_SYSTEM_PROMPT } from "./p
 import { postJson, type RequestOptions } from "./request.js";
 import { JudgeError, parseVerdictText } from "./verdict.js";
 
-export const GEMINI_DEFAULT_MODEL = "gemini-2.5-flash";
+export const GEMINI_DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
 export interface GeminiJudgeOptions extends RequestOptions {
   apiKey: string;

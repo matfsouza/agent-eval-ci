@@ -98,7 +98,7 @@ target: https://agent.internal/run
 runs: 10 # runs per scenario, default 10
 concurrency: 4 # parallel runs, default 4
 timeout_ms: 30000 # per run; a timeout counts as a failed run
-judge: { provider: gemini, model: gemini-2.5-flash }
+judge: { provider: gemini, model: gemini-3.5-flash-lite }
 # judge: { provider: anthropic }            # defaults to claude-haiku-5-5
 # judge: { module: ./my-judge.mjs }         # (request) => { pass, reason }
 

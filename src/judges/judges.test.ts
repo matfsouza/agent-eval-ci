@@ -134,12 +134,12 @@ describe("createGeminiJudge", () => {
     await expect(judge.grade(request)).resolves.toEqual({ pass: true, reason: "says $40" });
     const { url, init, body } = sent();
     expect(url).toBe(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
     );
     expect(url).not.toContain("g-key");
     expect((init.headers as Record<string, string>)["x-goog-api-key"]).toBe("g-key");
     expect(body).toMatchObject({ generationConfig: { responseMimeType: "application/json" } });
-    expect(judge.description).toBe("gemini gemini-2.5-flash (prompt v1)");
+    expect(judge.description).toBe("gemini gemini-3.5-flash-lite (prompt v1)");
   });
 
   it("refuses model names that could change the URL", () => {
@@ -195,7 +195,7 @@ describe("createAnthropicJudge", () => {
 describe("createJudge", () => {
   it("reads the key for the chosen provider from the environment", async () => {
     const gemini = await createJudge({ provider: "gemini" }, ".", { GEMINI_API_KEY: "g" });
-    expect(gemini.description).toContain("gemini-2.5-flash");
+    expect(gemini.description).toContain("gemini-3.5-flash-lite");
     const anthropic = await createJudge(
       { provider: "anthropic", model: "claude-sonnet-5-5" },
       ".",
