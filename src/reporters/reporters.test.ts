@@ -256,6 +256,12 @@ describe("renderHtml", () => {
     expect(renderHtml(hostileReport)).toContain("<b>1 blocking scenario.</b> 1 critical failure;");
     expect(renderHtml({ ...passing, generatedAt: "not a date" })).toContain(">not a date</time>");
   });
+
+  it("draws a doodle that matches the verdict", () => {
+    expect(renderHtml(sampleReport())).toContain('class="doodle worried"');
+    expect(renderHtml(passing)).toContain('class="doodle happy"');
+    expect(renderHtml(passing)).not.toContain("doodle worried");
+  });
 });
 
 describe("writeReports", () => {
