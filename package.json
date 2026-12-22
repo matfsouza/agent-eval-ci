@@ -1,6 +1,6 @@
 {
   "name": "agent-eval-ci",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Regression tests for AI agents: YAML scenarios, repeated runs, statistical gating in CI.",
   "license": "MIT",
   "author": "Matheus Ferreira de Souza",
