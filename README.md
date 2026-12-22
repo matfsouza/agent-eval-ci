@@ -17,6 +17,8 @@
   <a href="https://github.com/matfsouza/agent-eval-ci/actions/workflows/security.yml"><img src="https://github.com/matfsouza/agent-eval-ci/actions/workflows/security.yml/badge.svg" alt="Security"></a>
 </p>
 
+<p align="center"><img alt="The agent-eval-ci icon: a mountain of ASCII characters that falls from blue to red" src="docs/images/icon.png" width="112"></p>
+
 # agent-eval-ci
 
 **Automatic tests that tell you whether a change made your AI worse, before it reaches your users.**

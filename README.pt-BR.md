@@ -7,6 +7,8 @@
   <a href="README.md">English</a>
 </p>
 
+<p align="center"><img alt="Ícone do agent-eval-ci: uma montanha de caracteres ASCII que cai do azul para o vermelho" src="docs/images/icon.png" width="112"></p>
+
 # agent-eval-ci
 
 **Testes automáticos que dizem se uma mudança piorou a sua IA, antes de ela chegar aos usuários.**
