@@ -4,14 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
 ### Added
 
-- Browser demo in `site/` that runs the real engine against a simulated refund agent, in English and Portuguese.
-- Animated banner and demo screenshots in the README.
+- [Browser demo](https://matfsouza.github.io/agent-eval-ci/) that runs the real engine against a simulated refund agent, in English and Portuguese.
+- A README in plain words, with a Portuguese version. The full reference moved to `docs/guide.md`.
 
 ### Changed
 
 - Redrew the HTML report in the project's own look: an ASCII dune built from the actual runs, one stroke per run, blue for right and red for wrong. The table turns into a list on narrow screens. Fonts are embedded, so the report is still a single file with no scripts and no external requests.
+- The Gemini judge defaults to `gemini-3.5-flash-lite`. Set the judge model in the suite to keep another one.
 
 ### Fixed
 
@@ -33,5 +36,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - Composite GitHub Action with a job summary and a sticky PR comment.
 - Example support agent with a degraded variant, run in CI.
 
-[Unreleased]: https://github.com/matfsouza/agent-eval-ci/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/matfsouza/agent-eval-ci/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/matfsouza/agent-eval-ci/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/matfsouza/agent-eval-ci/releases/tag/v0.1.0
