@@ -257,10 +257,20 @@ describe("renderHtml", () => {
     expect(renderHtml({ ...passing, generatedAt: "not a date" })).toContain(">not a date</time>");
   });
 
-  it("shows an illustration that matches the verdict", () => {
-    expect(renderHtml(sampleReport())).toContain('class="illo blocked"');
-    expect(renderHtml(passing)).toContain('class="illo pass"');
-    expect(renderHtml(passing)).not.toContain("illo blocked");
+  it("draws the runs as a dune that caves in where they failed", () => {
+    const blocked = renderHtml(sampleReport());
+    expect(blocked).toContain('class="dune wide"');
+    expect(blocked).toContain('<text class="f"');
+    expect(renderHtml(passing)).toContain('class="dune slim"');
+    expect(renderHtml(passing)).not.toContain('<text class="f"');
+    expect(renderHtml({ ...passing, scenarios: [] })).not.toContain('class="dune');
+  });
+
+  it("draws one stroke per run until there are too many to count", () => {
+    const strokes = (runs: number) =>
+      renderHtml(buildReport([scenarioResult({ passes: runs - 1, runs })], undefined));
+    expect(strokes(3)).toContain('aria-hidden="true"><i></i><i></i><i class="f"></i></div>');
+    expect(strokes(41)).not.toContain('class="runs"');
   });
 
   it("prints tiny p-values as p<0.001 in the verdict column", () => {
