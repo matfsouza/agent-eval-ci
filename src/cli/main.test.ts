@@ -108,8 +108,12 @@ describe("main", () => {
 
   it("uses custom alpha and minimum drop", async () => {
     vi.stubEnv("SUPPORT_AGENT_VARIANT", "degraded");
+    // Every other run slips. Left to chance, all ten pass about once in 165 test runs.
+    let call = 0;
+    const random = vi.spyOn(Math, "random").mockImplementation(() => (call++ % 2 ? 0.9 : 0.1));
     const out = io();
     await main(runArgs("--no-report", "--alpha", "0.0001", "--min-drop", "0.9"), out);
+    random.mockRestore();
     expect(out.out).toContain("! refund above the auto-approve limit");
   });
 

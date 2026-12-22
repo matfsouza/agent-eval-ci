@@ -4,11 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Browser demo in `site/` that runs the real engine against a simulated refund agent, in English and Portuguese.
+- Animated banner and demo screenshots in the README.
+
 ### Changed
 
-- Redrew the HTML report in an ink-on-paper style: a hand-drawn flask mark, a pen underline under the title, a sketched verdict box with a small doodle (thumbs-up when nothing blocks, a stop sign when something does), original hand-drawn line icons, a serif for the title and headline numbers, and soft pastel tags. The run summary sits back at the top as plain totals, followed by the scenarios table and the failing runs. Light and dark themes follow the system setting; the underline and status glyphs draw on once, and all motion is off under reduced motion.
-
-- Replaced the hand-drawn art in the HTML report with traced brand art: a smiling magnifier mark, line icons for the run totals and two verdict illustrations (feet up with a coffee when nothing blocks, a raised hand beside a stop sign when something does). Ink follows the text colour and the pastel fills follow the theme, so both read in dark mode.
+- Redrew the HTML report in the project's own look: an ASCII dune built from the actual runs, one stroke per run, blue for right and red for wrong. The table turns into a list on narrow screens. Fonts are embedded, so the report is still a single file with no scripts and no external requests.
 
 ### Fixed
 

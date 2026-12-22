@@ -42,8 +42,8 @@ function decide(request, degraded) {
   return { calls, reply: `Done! A refund of $${order.amount.toFixed(2)} is on its way.` };
 }
 
-export default async function supportAgent(request) {
-  const degraded = process.env.SUPPORT_AGENT_VARIANT === "degraded";
+/** The agent with its variant passed in, for callers without environment variables. */
+export async function respond(request, { degraded = false } = {}) {
   const { calls, reply } = decide(request, degraded);
   const inputTokens = 350 + request.message.length;
   const outputTokens = 40 + reply.length;
@@ -56,4 +56,8 @@ export default async function supportAgent(request) {
       costUsd: ((inputTokens + outputTokens) / 1000) * PRICE_PER_1K_TOKENS,
     },
   };
+}
+
+export default async function supportAgent(request) {
+  return respond(request, { degraded: process.env.SUPPORT_AGENT_VARIANT === "degraded" });
 }
