@@ -1,0 +1,1134 @@
+@font-face {
+  font-family: "Funnel Display";
+  src: url("../node_modules/@fontsource-variable/funnel-display/files/funnel-display-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Funnel Sans";
+  src: url("../node_modules/@fontsource-variable/funnel-sans/files/funnel-sans-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+/* Blue and red only ever mean right and wrong. Everything else is black, white or grey. */
+:root {
+  color-scheme: light;
+  --paper: #f6f6f7;
+  --ink: #0b0b0d;
+  --ink-2: #55565e;
+  --pass: #2a37ff;
+  --pass-ink: #1c27cf;
+  --fail: #ff4124;
+  --fail-ink: #bd1f07;
+  --rest: #babbc3;
+  --moon: #a6a7b0;
+  --star: #7c7d88;
+  --button: #0b0b0d;
+  --button-hover: #2a2b31;
+  --button-ink: #f6f6f7;
+  --dust: #0b0b0d;
+  --display: "Funnel Display", ui-sans-serif, system-ui, sans-serif;
+  --sans: "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Menlo, monospace;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #08080a;
+  --ink: #f1f1f4;
+  --ink-2: #a5a6af;
+  --pass: #7583ff;
+  --pass-ink: #a3adff;
+  --fail: #ff6145;
+  --fail-ink: #ff9a86;
+  --rest: #3c3d45;
+  --moon: #5b5c66;
+  --star: #9a9ba6;
+  --button: #212228;
+  --button-hover: #30323a;
+  --button-ink: #f1f1f4;
+  --dust: #a5a6af;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 var(--sans);
+  font-variant-ligatures: none;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+h1,
+h2,
+.verdict {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+h2 {
+  margin: 0;
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
+  line-height: 1.02;
+}
+code,
+pre {
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+}
+/* Behind everything. Taller than the screen on phones, so a hiding address bar never resizes it. */
+#sky {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  font: 600 10px/1 var(--mono);
+  pointer-events: none;
+}
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 2;
+  padding: 0.5rem 1rem;
+  background: var(--pass);
+  color: var(--paper);
+}
+.skip:focus {
+  top: 1rem;
+}
+
+.top,
+.pitch,
+main > section:not(.hero),
+footer {
+  width: min(100%, 78rem);
+  margin-inline: auto;
+  --edge: clamp(1.25rem, 4vw, 3rem);
+  padding-right: max(var(--edge), env(safe-area-inset-right));
+  padding-left: max(var(--edge), env(safe-area-inset-left));
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.5rem;
+  padding-block: max(0.75rem, env(safe-area-inset-top)) 0.75rem;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  font: 700 1.0625rem/1 var(--mono);
+  text-decoration: none;
+}
+.mark {
+  font: 800 1.375rem/1 var(--mono);
+  letter-spacing: -0.12em;
+}
+.mark b {
+  color: var(--pass);
+}
+.mark i {
+  color: var(--fail);
+  font-style: normal;
+}
+nav {
+  display: flex;
+  margin-inline: -0.625rem;
+}
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.625rem;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: 500 0.9375rem/1 var(--mono);
+  text-decoration: none;
+  cursor: pointer;
+}
+.quiet::before,
+.copy::before {
+  content: "[" / "";
+  color: var(--ink);
+}
+.quiet::after,
+.copy::after {
+  content: "]" / "";
+  color: var(--ink);
+}
+
+/* The fill fades out while grains drift off its right end. The grains are drawn by crumble.ts. */
+.button {
+  --sand: 7.25rem;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 3rem;
+  margin: 0;
+  padding: 0 var(--sand) 0 1.25rem;
+  border: 0;
+  background: none;
+  color: var(--button-ink);
+  font: 600 1rem/1 var(--mono);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.16s var(--ease);
+}
+.button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--button);
+  mask-image: linear-gradient(
+    90deg,
+    #000 calc(100% - var(--sand) * 0.9),
+    transparent calc(100% - var(--sand) * 0.35)
+  );
+  transition: background-color 0.3s ease;
+}
+.button > * {
+  position: relative;
+}
+.button canvas {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--sand);
+  height: 100%;
+  pointer-events: none;
+  color: var(--dust);
+  font-family: var(--mono);
+}
+.button:active {
+  transform: scale(0.98);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.75rem;
+  margin: 1.75rem 0 0;
+}
+.link {
+  padding-block: 0.75rem;
+  font-weight: 500;
+}
+.link::after {
+  content: " ->" / "";
+}
+
+.pitch {
+  position: relative;
+  padding-top: clamp(1.5rem, 5vh, 3.5rem);
+}
+h1 {
+  max-width: 15ch;
+  margin: 0;
+  font-size: clamp(3rem, 1.4rem + 7vw, 7rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+h1::after {
+  content: "_" / "";
+  color: var(--ink-2);
+}
+.hero {
+  --chart: clamp(15rem, 44vh, 30rem);
+  position: relative;
+  overflow-x: clip;
+}
+#moon {
+  position: absolute;
+  top: 0;
+  right: max(3rem, calc(50% - 36rem));
+  width: clamp(14rem, 21vw, 18rem);
+  aspect-ratio: 1;
+  font: 600 10px/1 var(--mono);
+}
+.lead {
+  max-width: 35rem;
+  margin: 1.5rem 0 0;
+  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.1875rem);
+  line-height: 1.55;
+  text-wrap: balance;
+}
+figure {
+  margin: clamp(1.5rem, 4vh, 2.5rem) 0 0;
+}
+#chart {
+  display: block;
+  width: 100%;
+  height: var(--chart);
+  font: 600 11px/1 var(--mono);
+}
+/* The labels sit on the chart, each beside the part of the line it explains. */
+figure {
+  position: relative;
+}
+figcaption span {
+  position: absolute;
+  padding: 0.25rem 0.5rem;
+  background: var(--paper);
+  font-weight: 600;
+  line-height: 1.25;
+}
+figcaption span:first-child {
+  left: 26%;
+  top: 1%;
+  color: var(--pass-ink);
+}
+figcaption span:last-child {
+  left: 72%;
+  top: 46%;
+  color: var(--fail-ink);
+}
+
+.how {
+  display: grid;
+  gap: 3rem;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.how li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: center;
+  column-gap: clamp(2rem, 7vw, 6rem);
+}
+.how .diagram {
+  grid-row: 1 / 3;
+}
+.how h3 {
+  align-self: end;
+  margin: 0 0 0.375rem;
+  font: 700 1.5rem/1.2 var(--display);
+  letter-spacing: -0.02em;
+}
+.how p {
+  margin: 0;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.how .diagram {
+  color: var(--ink);
+  font: 500 clamp(1.125rem, 1rem + 0.6vw, 1.5rem) / 1.7 var(--mono);
+  white-space: nowrap;
+}
+.diagram {
+  display: grid;
+  gap: 0.75rem;
+  --stroke: clamp(4px, 0.45vw, 6px);
+  --between: clamp(5px, 0.7vw, 9px);
+  --tall: clamp(1.875rem, 3vw, 2.5rem);
+}
+/* Raised by main.ts once in view, one stroke after the other. */
+.diagram .cells:not(.risen) .cell {
+  transform: scaleY(0);
+}
+.diagram .cell:nth-child(n + 4) {
+  transition-delay: 0.12s;
+}
+.diagram .cell:nth-child(n + 6) {
+  transition-delay: 0.22s;
+}
+.diagram .cell:nth-child(n + 8) {
+  transition-delay: 0.32s;
+}
+.diagram > span:not(.cells) {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  line-height: 1;
+}
+.diagram [data-t="before"],
+.diagram [data-t="now"] {
+  display: inline-block;
+  min-width: 7ch;
+}
+section {
+  padding-bottom: clamp(5rem, 11vw, 9rem);
+}
+#try {
+  scroll-margin-top: 1.5rem;
+}
+.intro {
+  max-width: 42rem;
+  margin: 1rem 0 2.25rem;
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+fieldset {
+  min-width: 0;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  border: 0;
+}
+legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 700;
+}
+.switch {
+  display: grid;
+  grid-auto-rows: 1fr;
+  max-width: 46rem;
+}
+.switch label {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3ch 29ch minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  column-gap: 1ch;
+  min-height: 2.75rem;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.switch label::before {
+  content: "";
+  justify-self: start;
+  width: 1.125rem;
+  aspect-ratio: 1;
+  border: 1.5px solid var(--ink-2);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ink) 0 45%, transparent 50%) center / 0 0 no-repeat;
+  transition: background-size 0.2s var(--ease);
+}
+.switch label:has(:checked)::before {
+  border-color: var(--ink);
+  background-size: 100% 100%;
+}
+.switch label:has(:checked) span {
+  color: var(--ink);
+  font-weight: 700;
+}
+.switch small {
+  font: 400 1rem/1.4 var(--sans);
+}
+.switch input {
+  position: absolute;
+  opacity: 0;
+}
+.switch label:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+}
+form[inert] .switch {
+  opacity: 0.6;
+}
+
+.outcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1.5rem 2rem;
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+.outcome p {
+  margin: 0;
+}
+/* Rules are typed, not drawn. */
+.scenarios > li::before,
+.code::before,
+.code::after {
+  content: "--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------" /
+    "";
+  display: block;
+  overflow: hidden;
+  color: var(--rest);
+  font: 400 0.875rem/1 var(--mono);
+  white-space: nowrap;
+}
+.verdict {
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  line-height: 1.05;
+}
+.verdict,
+.figure {
+  transition: color 0.3s ease;
+}
+[data-state="blocked"] :is(.verdict, .score .figure, .figure) {
+  color: var(--fail-ink);
+}
+[data-state="allowed"] :is(.verdict, .score .figure, .figure) {
+  color: var(--pass-ink);
+}
+#summary {
+  max-width: 44rem;
+  /* Two lines on a phone, so the sand below never jumps when the verdict lands. */
+  min-height: 1.4em;
+  margin-top: 0.5rem;
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+.figure {
+  font: 700 clamp(2rem, 1.4rem + 2.4vw, 3.25rem) / 1.05 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+.score {
+  display: grid;
+  align-self: start;
+  justify-items: end;
+  gap: 0.5rem;
+  color: var(--ink-2);
+}
+.score .figure {
+  color: var(--ink);
+}
+.dune {
+  display: block;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: clamp(9rem, 24vh, 13rem);
+  font: 600 11px/1 var(--mono);
+  /* The sand sinks into the page instead of ending on a hard edge. */
+  mask-image: linear-gradient(#000 78%, transparent);
+}
+
+.scenarios {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  interpolate-size: allow-keywords;
+  container-type: inline-size;
+}
+details::details-content {
+  height: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    height 0.28s var(--ease),
+    opacity 0.2s ease,
+    content-visibility 0.28s allow-discrete;
+}
+details[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+summary {
+  font-family: var(--mono);
+  font-size: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem 3.25rem 7.5rem;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0.75rem 0;
+  cursor: pointer;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.name {
+  position: relative;
+  padding-left: 1.75rem;
+  line-height: 1.45;
+}
+.name::before,
+.name::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.65em;
+  width: 0.75rem;
+  height: 1.5px;
+  background: var(--ink-2);
+  transition: transform 0.28s var(--ease);
+}
+.name::after {
+  transform: rotate(90deg);
+}
+[open] .name::after {
+  transform: none;
+}
+.name em {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  font-style: normal;
+}
+.cells {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--between, 4px);
+}
+/* One stroke per run. Right stands tall and wrong falls short, so colour is never the only cue. */
+.cell {
+  width: var(--stroke, 3px);
+  height: var(--tall, 1.25rem);
+  background: var(--rest);
+  transform: scaleY(0.2);
+  transform-origin: bottom;
+  transition:
+    transform 0.4s var(--ease),
+    background-color 0.2s ease;
+}
+.cell.pass {
+  background: var(--pass);
+  transform: none;
+}
+.cell.fail {
+  background: var(--fail);
+  transform: scaleY(0.4);
+}
+.rate {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.tag {
+  justify-self: end;
+  font-weight: 600;
+  white-space: nowrap;
+}
+[data-tone="waiting"] .tag {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+[data-tone="passed"] .tag {
+  color: var(--pass-ink);
+}
+[data-tone="worse"] .tag {
+  color: var(--fail-ink);
+}
+.body {
+  padding: 0 0 1.75rem 1.75rem;
+}
+.body h4 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.reason {
+  margin: 0;
+}
+.body code {
+  font-size: 0.875rem;
+}
+.body ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.body li {
+  position: relative;
+  padding: 0.125rem 0 0.125rem 1.5rem;
+}
+.body li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.3rem;
+  width: 3px;
+  height: 1.125rem;
+  background: var(--rest);
+  transform-origin: bottom;
+}
+.body li.pass::before {
+  background: var(--pass);
+}
+.body li.fail::before {
+  background: var(--fail);
+  transform: scaleY(0.4);
+}
+.body li small {
+  display: block;
+  color: var(--fail-ink);
+  font-size: 0.9375rem;
+}
+.failure dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+}
+dt {
+  color: var(--ink-2);
+}
+dd {
+  margin: 0;
+}
+.legend {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+.legend > span:has(.cell) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.fine {
+  max-width: 46rem;
+  margin: 1.25rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  /* Pinned to the top, so a longer verdict never moves the sliders under the pointer. */
+  align-items: start;
+  gap: 2rem clamp(2rem, 7vw, 6rem);
+}
+.sliders label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  font-weight: 500;
+}
+output {
+  font: 700 1.75rem/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.slider {
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: 2.75rem;
+  margin-bottom: 1.25rem;
+}
+.slider input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+}
+.slider input:active {
+  cursor: grabbing;
+}
+.ruler {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 1.75rem;
+  /* Half a native thumb, so the tall stroke sits under the pointer. */
+  padding-inline: 7px;
+  pointer-events: none;
+}
+.ruler i {
+  width: 2px;
+  height: 100%;
+  background: var(--rest);
+  transform-origin: bottom;
+  transition:
+    transform 0.24s var(--ease),
+    background-color 0.2s ease;
+}
+.ruler .filled {
+  background: var(--fill, var(--pass));
+}
+.ruler .handle {
+  background: var(--ink);
+}
+#failures + .ruler {
+  --fill: var(--fail);
+}
+.slider :focus-visible + .ruler {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+/* Points at the stroke where the verdict turns. */
+.limit {
+  --half: 8px;
+  position: relative;
+  left: calc(var(--half) + var(--at) * (100% - 2 * var(--half)));
+  width: max-content;
+  margin: -1rem 0 0;
+  padding: 0.625rem 0 0 0.625rem;
+  border-left: 2px solid var(--fail);
+  color: var(--fail-ink);
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  transition: left 0.3s var(--ease);
+}
+.answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem 1.5rem;
+}
+.answer p {
+  margin: 0;
+}
+.answer .figure {
+  grid-area: 2 / 2;
+}
+#luck-reason {
+  grid-column: 1 / -1;
+  max-width: 34rem;
+  min-height: 3.1em;
+  color: var(--ink-2);
+}
+
+.orbit {
+  position: relative;
+}
+#planet {
+  position: absolute;
+  top: clamp(-7.5rem, -9vw, -6.5rem);
+  right: clamp(1rem, 4vw, 3rem);
+  width: clamp(17rem, 32vw, 26rem);
+  aspect-ratio: 1.7;
+  font: 600 10px/1 var(--mono);
+}
+.checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2.25rem, 4vw, 3.25rem) clamp(2rem, 7vw, 6rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.checks h3 {
+  margin: 0 0 0.375rem;
+  font: 700 1.5rem/1.2 var(--display);
+  letter-spacing: -0.02em;
+}
+.checks p {
+  max-width: 30rem;
+  margin: 0 0 0.75rem;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.checks code {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  gap: 1.5rem clamp(1.5rem, 5vw, 4rem);
+  margin-top: 2.25rem;
+}
+.tabs {
+  display: grid;
+  align-content: start;
+}
+[role="tab"] {
+  position: relative;
+  padding: 0.75rem 0 0.75rem 2.5ch;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: 500 1rem/1.45 var(--mono);
+  text-align: start;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+[role="tab"][aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 700;
+}
+[role="tab"][aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.875rem;
+  width: 3px;
+  height: 1.125rem;
+  background: var(--ink);
+}
+.code {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.code::before {
+  margin-right: 12ch;
+}
+/* The samples share one cell, so the block keeps its size while they cross-fade. */
+pre {
+  grid-area: 2 / 1;
+  min-width: 0;
+  margin: 0;
+  padding: 1.25rem 0;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.75;
+  transition: opacity 0.22s ease;
+}
+pre[inert] {
+  opacity: 0;
+}
+.copy {
+  position: absolute;
+  top: -1rem;
+  right: 0;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 0.9375rem/1 var(--mono);
+  cursor: pointer;
+}
+
+#ground {
+  display: block;
+  width: 100%;
+  height: 8rem;
+  font: 600 11px/1 var(--mono);
+}
+/* Below the ground there is no sky, at any width. */
+footer {
+  background: var(--paper);
+  box-shadow: 0 0 0 100vmax var(--paper);
+  clip-path: inset(0 -100vmax);
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding-block: 1.5rem 2.5rem;
+  color: var(--ink-2);
+}
+footer p {
+  margin: 0;
+}
+
+@media (hover: hover) {
+  .button:hover::before {
+    background: var(--button-hover);
+  }
+  .quiet:hover {
+    color: var(--ink);
+  }
+  .switch label:hover span,
+  [role="tab"]:not([aria-selected="true"]):hover {
+    color: var(--ink);
+  }
+  .copy:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  summary:hover .name {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .done .tag,
+  .done .rate {
+    animation: arrive 0.4s ease both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto;
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  h1::after {
+    animation: blink 1.1s step-end infinite;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@container (max-width: 56rem) {
+  summary {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .name {
+    grid-column: 1 / -1;
+  }
+}
+/* No room beside the title: the moon rises behind the dune and the planet gets its own space. */
+@media (max-width: 72rem) {
+  #moon {
+    top: auto;
+    right: 4vw;
+    bottom: calc(var(--chart) - 2.5rem);
+    width: clamp(9rem, 23vw, 14rem);
+  }
+  #planet {
+    position: static;
+    display: block;
+    width: 17rem;
+    margin: -2rem 0 -2.5rem auto;
+  }
+}
+@media (max-width: 44rem) {
+  #moon {
+    right: -2.5rem;
+    width: 10rem;
+    font-size: 8px;
+  }
+  #planet {
+    width: min(100%, 17rem);
+    margin-block: -1.5rem 1rem;
+    font-size: 8px;
+  }
+}
+@media (max-width: 56rem) {
+  .lab,
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 34rem) {
+  #chart {
+    font-size: 9px;
+  }
+  figcaption span:last-child {
+    left: 68%;
+    padding-inline: 0.25rem;
+    font-size: 0.9375rem;
+  }
+  .brand {
+    gap: 0.5rem;
+    font-size: 1rem;
+  }
+  .quiet {
+    padding-inline: 0.1875rem;
+    font-size: 0.8125rem;
+  }
+  nav {
+    margin-inline: -0.25rem;
+  }
+  .switch label {
+    grid-template-columns: 3ch minmax(0, 1fr);
+    padding-block: 0.375rem;
+  }
+  .switch small {
+    grid-column: 2;
+    line-height: 1.35;
+  }
+  .dune {
+    font-size: 9px;
+  }
+  .outcome {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.75rem;
+  }
+  h1 {
+    font-size: clamp(2.375rem, 12.6vw, 3.75rem);
+  }
+  .score {
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    justify-items: start;
+  }
+  #summary {
+    min-height: 2.8em;
+  }
+  summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  summary .cells {
+    grid-column: 1 / -1;
+  }
+  .rate {
+    text-align: left;
+  }
+  .failure dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .failure dd + dt {
+    margin-top: 0.5rem;
+  }
+}
+@media (max-width: 21rem) {
+  .button {
+    --sand: 4.75rem;
+    padding-left: 1rem;
+  }
+}
+@media (max-width: 44rem) {
+  .checks,
+  .how li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .how .diagram {
+    grid-row: auto;
+    margin-bottom: 0.875rem;
+  }
+}
+/* A phone on its side: the title gives way, so the first button fits without scrolling. */
+@media (max-height: 30rem) and (min-width: 34rem) {
+  .pitch {
+    padding-top: 0.5rem;
+  }
+  h1 {
+    font-size: 2.75rem;
+  }
+  .lead {
+    margin-top: 1rem;
+  }
+  .hero .actions {
+    margin-top: 1rem;
+  }
+}
+@media (max-height: 30rem) and (min-width: 46rem) {
+  #moon {
+    top: 0;
+    right: 4vw;
+    bottom: auto;
+    width: 11rem;
+    font-size: 8px;
+  }
+}

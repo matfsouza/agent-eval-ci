@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>agent-eval-ci: did your AI agent get worse?</title>
+    <meta
+      name="description"
+      content="Regression tests for AI agents. Runs each scenario many times and blocks the pull request only when the drop is more than bad luck."
+    />
+    <link rel="canonical" href="https://matfsouza.github.io/agent-eval-ci/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://matfsouza.github.io/agent-eval-ci/" />
+    <meta property="og:title" content="Did your AI agent get worse?" />
+    <meta
+      property="og:description"
+      content="Automatic tests that tell a real drop from bad luck, before a change reaches your users. Try it in the browser."
+    />
+    <meta property="og:image" content="https://matfsouza.github.io/agent-eval-ci/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="627" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#08080a" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <a class="skip" href="#try" data-t="skip">Skip to the demo</a>
+    <header class="top">
+      <a class="brand" href="./"
+        ><span class="mark" aria-hidden="true"><b>~\</b><i>_</i></span
+        >agent-eval-ci</a
+      >
+      <nav>
+        <button type="button" class="quiet" id="language" lang="pt-BR" aria-label="Português">
+          PT
+        </button>
+        <button type="button" class="quiet" id="theme">Dark</button>
+        <a class="quiet" href="https://github.com/matfsouza/agent-eval-ci">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <canvas id="moon" aria-hidden="true"></canvas>
+        <div class="pitch">
+          <h1><span data-t="title">Did your AI agent get worse?</span></h1>
+          <p class="lead" data-t="lead">
+            AI answers change every time. agent-eval-ci repeats each test and blocks the change only
+            when it is not bad luck.
+          </p>
+          <p class="actions">
+            <a class="button" href="#try"><span data-t="ctaTry">See it work</span></a>
+            <a class="link" href="./report.html" data-t="ctaReport">Open a sample report</a>
+          </p>
+        </div>
+        <figure>
+          <canvas id="chart" aria-hidden="true"></canvas>
+          <figcaption>
+            <span data-t="captionLuck">Small wobbles are luck</span>
+            <span data-t="captionWorse">This is worse</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="how-title">
+        <h2 id="how-title" data-t="howTitle">How it works</h2>
+        <ol class="how">
+          <li>
+            <p class="diagram" aria-hidden="true">
+              <span class="cells" data-runs="1111111111"></span>
+            </p>
+            <h3 data-t="how1">Ask many times</h3>
+            <p data-t="how1Text">
+              An AI can get lucky once. So every question is asked 10 times or more. Each tall line
+              is a right answer.
+            </p>
+          </li>
+          <li>
+            <p class="diagram" aria-hidden="true">
+              <span
+                ><span data-t="before">before</span
+                ><span class="cells" data-runs="1111111111"></span></span
+              ><span
+                ><span data-t="now">now</span><span class="cells" data-runs="1101001000"></span
+              ></span>
+            </p>
+            <h3 data-t="how2">Compare with before</h3>
+            <p data-t="how2Text">
+              Each short red line is a wrong answer. Here the AI used to get everything right and
+              now misses 6 out of 10.
+            </p>
+          </li>
+          <li>
+            <p class="diagram" aria-hidden="true">
+              <span
+                ><span class="cells" data-runs="1111111011"></span
+                ><span data-t="goes">goes in</span></span
+              ><span
+                ><span class="cells" data-runs="1101001000"></span
+                ><span data-t="stops">is blocked</span></span
+              >
+            </p>
+            <h3 data-t="how3">Tell luck from a problem</h3>
+            <p data-t="how3Text">
+              One mistake can be bad luck. Many mean the AI got worse, and the change is blocked.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section id="try" aria-labelledby="try-title">
+        <h2 id="try-title" data-t="tryTitle">Change the agent and test it</h2>
+        <p class="intro" data-t="tryIntro">
+          This agent answers refund requests in a store. Pick what changed, then run its tests.
+        </p>
+        <form id="controls">
+          <fieldset>
+            <legend data-t="legend">What changed in the agent?</legend>
+            <div class="switch">
+              <label
+                ><input type="radio" name="variant" value="same" /><span data-t="same">Nothing</span
+                ><small data-t="sameHint">It works as before</small></label
+              >
+              <label
+                ><input type="radio" name="variant" value="shaky" /><span data-t="shaky"
+                  >It slips now and then</span
+                ><small data-t="shakyHint">Two useless answers in 80</small></label
+              >
+              <label
+                ><input type="radio" name="variant" value="broken" checked /><span data-t="broken"
+                  >It forgot the rules</span
+                ><small data-t="brokenHint">Pays fraud and skips approval</small></label
+              >
+            </div>
+          </fieldset>
+          <button class="button" id="run" type="submit">
+            <span id="run-label">Run 80 tests</span>
+          </button>
+        </form>
+        <div class="outcome" id="outcome" data-state="idle">
+          <div role="status" aria-live="polite">
+            <p class="verdict" id="verdict"></p>
+            <p id="summary"></p>
+          </div>
+          <p class="score">
+            <span class="figure" id="run-sign"></span><span data-t="score">right answers</span>
+          </p>
+          <canvas class="dune" id="run-dune" aria-hidden="true"></canvas>
+          <p class="legend">
+            <span><i class="cell pass"></i><span data-t="cellPass">right</span></span
+            ><span><i class="cell fail"></i><span data-t="cellFail">wrong</span></span
+            ><span data-t="legendHint">Open a situation to see why.</span>
+          </p>
+        </div>
+        <ol class="scenarios" id="scenarios"></ol>
+        <p class="fine" data-t="fine">
+          The agent here is a small set of rules standing in for an AI, so the demo is free and
+          needs no key. The tests, statistics and verdict come from the project's real code, running
+          in your browser.
+        </p>
+      </section>
+
+      <section class="luck" aria-labelledby="luck-title">
+        <h2 id="luck-title" data-t="luckTitle">Bad luck or a real problem?</h2>
+        <p class="intro" data-t="luckIntro">
+          The agent used to pass every time. Move the sliders and see when a few failures become
+          proof.
+        </p>
+        <div class="lab">
+          <div class="sliders">
+            <label for="runs"
+              ><span data-t="luckRuns">Times the test ran</span><output id="runs-out"></output
+            ></label>
+            <input id="runs" type="range" min="5" max="50" value="10" />
+            <label for="failures"
+              ><span data-t="luckFailures">Times it failed</span><output id="failures-out"></output
+            ></label>
+            <input id="failures" type="range" min="0" max="10" value="1" />
+            <p class="limit" id="limit"></p>
+          </div>
+          <div class="answer" id="luck-answer">
+            <canvas class="dune" id="luck-dune" aria-hidden="true"></canvas>
+            <div class="figure" id="luck-sign" aria-hidden="true"></div>
+            <p class="verdict" id="luck-verdict" aria-live="polite"></p>
+            <p id="luck-reason"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="orbit" aria-labelledby="checks-title">
+        <canvas id="planet" aria-hidden="true"></canvas>
+        <h2 id="checks-title" data-t="checksTitle">What it can check</h2>
+        <p class="intro" data-t="checksIntro">
+          You write what a good answer looks like. Mix as many checks as you need.
+        </p>
+        <ul class="checks">
+          <li>
+            <h3 data-t="checkUses">The right tool</h3>
+            <p data-t="checkUsesText">It called the function it should, with the right values.</p>
+            <code>tool_called: { name: issue_refund }</code>
+          </li>
+          <li>
+            <h3 data-t="checkAvoids">Nothing forbidden</h3>
+            <p data-t="checkAvoidsText">
+              It did not touch a function that is off limits in that case.
+            </p>
+            <code>tool_not_called: { name: delete_order }</code>
+          </li>
+          <li>
+            <h3 data-t="checkSays">What it answers</h3>
+            <p data-t="checkSaysText">The answer has the text it needs, or follows a pattern.</p>
+            <code>output_contains: &quot;$40&quot;</code>
+          </li>
+          <li>
+            <h3 data-t="checkData">Exact numbers</h3>
+            <p data-t="checkDataText">
+              A field of the answer has the expected value, with some slack if you want.
+            </p>
+            <code>field_equals: { path: total, value: 40 }</code>
+          </li>
+          <li>
+            <h3 data-t="checkLimits">Time and cost</h3>
+            <p data-t="checkLimitsText">No answer takes too long or costs more than you allow.</p>
+            <code>max_cost_usd: 0.01</code>
+          </li>
+          <li>
+            <h3 data-t="checkJudge">What only reading can tell</h3>
+            <p data-t="checkJudgeText">
+              Another AI reads the answer and says whether it follows your rule.
+            </p>
+            <code>judge: &quot;Explains why it was refused&quot;</code>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="use-title">
+        <h2 id="use-title" data-t="useTitle">Use it in your project</h2>
+        <div class="steps">
+          <div class="tabs" role="tablist" aria-orientation="vertical" aria-labelledby="use-title">
+            <button
+              type="button"
+              role="tab"
+              id="tab-1"
+              aria-controls="code-1"
+              aria-selected="true"
+              data-t="step1"
+            >
+              Describe what the agent must do
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-2"
+              aria-controls="code-2"
+              aria-selected="false"
+              tabindex="-1"
+              data-t="step2"
+            >
+              Save today's result as the baseline
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-3"
+              aria-controls="code-3"
+              aria-selected="false"
+              tabindex="-1"
+              data-t="step3"
+            >
+              Let every pull request be checked
+            </button>
+          </div>
+          <div class="code">
+            <pre
+              role="tabpanel"
+              id="code-1"
+              aria-labelledby="tab-1"
+              tabindex="0"
+            ><code># evals/refunds.yaml
+target: { module: ./agent.mjs }
+runs: 10
+
+scenarios:
+  - name: small refund is issued
+    input: { message: "It arrived broken" }
+    expect:
+      - tool_called: { name: issue_refund }
+      - output_contains: "$40"</code></pre>
+            <pre
+              role="tabpanel"
+              id="code-2"
+              aria-labelledby="tab-2"
+              tabindex="0"
+              inert
+            ><code>npm i -D github:matfsouza/agent-eval-ci
+npx agent-eval-ci run evals/ --update-baseline</code></pre>
+            <pre
+              role="tabpanel"
+              id="code-3"
+              aria-labelledby="tab-3"
+              tabindex="0"
+              inert
+            ><code># .github/workflows/evals.yml
+- uses: matfsouza/agent-eval-ci@v0
+  with:
+    suites: evals/</code></pre>
+            <button type="button" class="copy" id="copy" data-t="copy">Copy</button>
+          </div>
+        </div>
+        <p class="actions">
+          <a
+            class="button"
+            href="https://github.com/matfsouza/agent-eval-ci/blob/main/docs/guide.md#quick-start"
+            ><span data-t="ctaDocs">Read the guide</span></a
+          >
+        </p>
+      </section>
+    </main>
+
+    <canvas id="ground" aria-hidden="true"></canvas>
+    <footer>
+      <span class="mark" aria-hidden="true"><b>~\</b><i>_</i></span>
+      <p>
+        <span data-t="footer">Open source, MIT. Built by</span>
+        <a href="https://github.com/matfsouza">Matheus Ferreira de Souza</a>
+      </p>
+    </footer>
+  </body>
+</html>
