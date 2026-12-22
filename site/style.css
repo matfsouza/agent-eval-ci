@@ -158,15 +158,8 @@ footer {
   text-decoration: none;
 }
 .mark {
-  font: 800 1.375rem/1 var(--mono);
-  letter-spacing: -0.12em;
-}
-.mark b {
-  color: var(--pass);
-}
-.mark i {
-  color: var(--fail);
-  font-style: normal;
+  width: 2.25rem;
+  height: 2.25rem;
 }
 nav {
   display: flex;
